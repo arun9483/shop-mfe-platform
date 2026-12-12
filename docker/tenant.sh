@@ -26,7 +26,10 @@ write_front_door() {
       set -a
       # shellcheck source=/dev/null
       . "./$file"
-      printf 'upstream tenant_%s { server host.docker.internal:%s; }\n' "$TENANT_ID" "$TENANT_HTTPS_PORT" >&3
+      # On Docker Desktop host.docker.internal is also an IPv6 address the front door cannot reach. A
+      # failed attempt there moves on to the IPv4 one; max_fails=0 keeps it from marking the tenant down
+      # for 10 s, which made every request in that window fail ("no live upstreams").
+      printf 'upstream tenant_%s { server host.docker.internal:%s max_fails=0; }\n' "$TENANT_ID" "$TENANT_HTTPS_PORT" >&3
       printf '%s tenant_%s;\n%s tenant_%s;\n' "$PUBLIC_HOST" "$TENANT_ID" "$IDP_HOST" "$TENANT_ID" >&4
     ) 3>>"$tmp.upstreams" 4>>"$tmp.hosts"
   done

@@ -206,5 +206,13 @@ to its tenant's nginx without decrypting (TLS passthrough): it holds no certific
 tenant's own DNS and load balancer; `tenant.sh front-door up` writes its routing table from every
 `tenants/*.env`. Adding a tenant: a settings file (and its hosts in `/etc/hosts`).
 
+**Its own brand** (MVP-4). `BRAND_NAME` and `BRAND_SEED` in a tenant's settings file (e.g. `orga` and
+`'#0284c7'`, `orgb` and `'#15803d'`) give its Shell FES the brand it serves: `createBrand()` of the two, at
+`/brand/<hash>.css`, linked from every page. Every MFE follows it with no change. Both are set, or neither;
+a bad value stops the Shell FES at start. The default stack sets neither and uses the `arun` brand, unless
+`docker/.env` sets them. Changing a brand is a settings change and `docker/tenant.sh up <id>` again, which
+recreates the Shell FES: no image is rebuilt and no MFE is redeployed. To check an MFE standalone in a
+tenant's brand, pass the same two values to the Shell stub (`--brand-name`, `--brand-seed`).
+
 Docker Desktop's default address pools fit about 31 networks and a stack uses 13, so the default stack is
 taken down (`down`, which keeps its Keycloak data), not only stopped, while two tenants run.

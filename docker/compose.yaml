@@ -66,6 +66,9 @@ services:
       PORT: '3001'
       BACKEND_URL: http://shell-backend:4001
       CLIENT_DIST: /app/client-dist
+      # The tenant's brand (MVP-4): createBrand() of these two in the Shell FES. Unset: the arun brand.
+      BRAND_NAME: ${BRAND_NAME:-}
+      BRAND_SEED: ${BRAND_SEED:-}
     networks: [units, shell]
 
   shell-backend:

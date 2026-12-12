@@ -1,5 +1,6 @@
-# HTTPS, compression and the edge cache in front of shop-router. It names no domain: changing the
-# public origin needs no change here. What it caches is decided by each FES's Cache-Control header.
+# HTTPS, compression and the edge cache in front of shop-router. It names no domain: the nginx image fills
+# in PUBLIC_HOST from the environment at start, so changing the public origin needs no change here. What
+# it caches is decided by each FES's Cache-Control header.
 proxy_cache_path /var/cache/nginx/shop keys_zone=shop:10m max_size=1g inactive=7d use_temp_path=off;
 
 server {
@@ -12,11 +13,19 @@ server {
 # nginx restart. This takes a variable in proxy_pass.
 resolver 127.0.0.11 valid=2s;
 
+# Any other host name is refused at the TLS handshake. Without this, a host that points here by mistake,
+# e.g. a tenant's whose stack is not running, was served by this shop and its login sent the browser to
+# this shop's origin.
 server {
-    # The default: with login on, idp.conf serves the IdP's host on the same port.
     listen 443 ssl default_server;
+    ssl_reject_handshake on;
+}
+
+server {
+    # The shop's host; with login on, idp.conf serves the IdP's host on the same port.
+    listen 443 ssl;
     http2 on;
-    server_name _;
+    server_name ${PUBLIC_HOST};
 
     ssl_certificate /etc/nginx/certs/cert.pem;
     ssl_certificate_key /etc/nginx/certs/key.pem;
